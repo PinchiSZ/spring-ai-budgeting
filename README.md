@@ -1,136 +1,322 @@
-# DIO Spring Boot Learning Track
+# Spring AI Budgeting API
 
-This repository contains a DIO Spring Boot learning track organized as incremental modules.
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.5-6DB33F)
+![Spring AI](https://img.shields.io/badge/Spring%20AI-Enabled-blue)
+![MySQL](https://img.shields.io/badge/MySQL-9.6-4479A1)
+![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED)
+![Gradle](https://img.shields.io/badge/Gradle-9.4.1-02303A)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
-The track starts with architecture foundations and progressively moves through web APIs, data access, security, service integration, and AI-enabled workflows.
+A financial transaction management API built with Java 21, Spring Boot, Spring AI, MySQL, and Docker.
 
-<img width="2752" height="1536" alt="unnamed" src="https://github.com/user-attachments/assets/a7bcbe19-4d0c-4395-8696-8c64be22764f" />
+# Spring AI Budgeting API
 
-## Modules
+A financial transaction management API built with **Java 21**, **Spring Boot**, **Spring AI**, **MySQL**, and **Docker**.
 
-- [`00-domain-driven-design`](00-domain-driven-design/README.md)  
-  DDD foundations with a catalog domain and no web layer.
-- [`01-spring-web`](01-spring-web/README.md)  
-  REST API design with Spring Web and API documentation with Spring REST Docs.
-- [`02-spring-data`](02-spring-data/README.md)  
-  Data access in a multi-context application using MySQL, MongoDB, Redis, and PostgreSQL.
-- [`03-spring-security`](03-spring-security/README.md)  
-  Authentication and authorization with Spring Security in a proposal management API.
-- [`04-spring-cloud-openfeign`](04-spring-cloud-openfeign/README.md)  
-  External service integration (KYC/AML) using Spring Cloud OpenFeign and resilience patterns.
-- [`05-spring-ai`](05-spring-ai/README.md)  
-  Final project using Spring AI for speech-to-text, tool calling, and text-to-speech.
+This project explores the integration of Artificial Intelligence capabilities into a backend application while maintaining clean architecture principles and separation between business rules and external technologies.
 
-## Recommended Study Order
-
-1. [`00-domain-driven-design`](00-domain-driven-design/README.md)
-2. [`01-spring-web`](01-spring-web/README.md)
-3. [`02-spring-data`](02-spring-data/README.md)
-4. [`03-spring-security`](03-spring-security/README.md)
-5. [`04-spring-cloud-openfeign`](04-spring-cloud-openfeign/README.md)
-6. [`05-spring-ai`](05-spring-ai/README.md)
+The initial project structure was developed as part of the **DIO Spring Boot Learning Track - Spring AI Final Module** and has been extended with additional improvements focused on software engineering practices, maintainability, and production-oriented development.
 
 ---
 
-## Shared Architecture Guide
+## Overview
 
-The sections below consolidate architecture topics that are intentionally reused across modules.
+The application allows users to manage financial transactions through a backend API enhanced with AI capabilities.
 
-### DDD Layered Architecture
+The main idea is to process natural language and voice commands, allowing users to interact with their financial data in a more intuitive way.
 
-Most modules follow the same conceptual split:
+Example workflow:
 
 ```text
-domain/          -> business model, invariants, contracts
-application/     -> use cases, orchestration, application policies
-infrastructure/  -> adapters (HTTP, persistence, external clients, framework glue)
+Audio Input
+    ↓
+Speech-to-Text (OpenAI Whisper)
+    ↓
+Spring AI Chat Model
+    ↓
+Tool Calling
+    ↓
+Application Use Cases
+    ↓
+Transaction Persistence
+    ↓
+AI Generated Response
+    ↓
+Text-to-Speech
 ```
-
-Why this matters:
-
-- `domain` stays focused on business language and rules, not framework details.
-- `application` coordinates domain behavior for specific user/business actions.
-- `infrastructure` can change (database, web transport, external APIs) without forcing core business rewrites.
-
-This separation reduces coupling and supports long-term maintainability.
-
-### Java Class vs Java Record in Domain Modeling
-
-A practical guideline used across the track:
-
-- Use `class` for entities/aggregates that have identity and may evolve behavior over time.
-- Use `record` for immutable value objects and DTO-style transport models.
-
-Design trade-offs:
-
-- `class` supports richer lifecycle behavior and controlled mutation.
-- `record` reduces boilerplate and makes immutability explicit.
-
-This distinction improves code intent and keeps domain concepts clearer.
-
-### Strong Typed Identifiers
-
-Instead of passing raw primitives (`UUID`, `String`) everywhere, modules wrap identifiers in explicit types such as `BookId`, `TaskId`, `ProposalId`, and `TransactionId`.
-
-Benefits:
-
-- Better compile-time safety (fewer accidental ID mix-ups).
-- More expressive signatures (`findById(TaskId id)` communicates intent).
-- Cleaner evolution path for ID rules and validation.
-
-### Repository Pattern
-
-The repository contract belongs to the business side, while technology-specific implementations stay in infrastructure.
-
-Pattern used in this repository:
-
-- Domain contract: `XxxRepository` in `domain/`.
-- Adapter implementation: JPA/in-memory/etc. in `infrastructure/`.
-
-Architectural impact:
-
-- Business logic depends on abstractions, not persistence frameworks.
-- Switching storage technology becomes an adapter change, not a domain rewrite.
-- Unit testing use cases becomes simpler with fake/mock repositories.
-
-### Use Cases and Clean Architecture
-
-Each use case models one business capability (for example, create task, list proposals, analyze company risk).
-
-Common flow:
-
-1. Controller/listener receives an external request.
-2. It calls one application use case.
-3. The use case orchestrates domain objects and repository/gateway contracts.
-4. Infrastructure adapters handle persistence or external integrations.
-
-Why this is important:
-
-- Strong single-responsibility boundaries.
-- Easier testability and refactoring.
-- Better readability of business workflows.
-
-### Docker Compose Support in Development
-
-Several modules include `compose.yml` and Spring Boot Docker Compose support.
-
-Typical local development role:
-
-- Start required infra services (database/cache/message dependencies).
-- Keep local setup reproducible for all students.
-- Reduce onboarding friction by standardizing environment dependencies.
-
-Note: exact behavior can vary by module configuration and runtime profile.
 
 ---
 
-## Quick Start
+# Features
 
-Choose a module and run its local instructions:
+## Financial Management
+
+* Create financial transactions
+* Persist transaction data
+* Query transactions by category
+* Domain-driven transaction modeling
+
+## Artificial Intelligence
+
+* Speech-to-text conversion using OpenAI Whisper
+* AI Tool Calling with Spring AI
+* Natural language interaction with application use cases
+* Text-to-speech response generation
+
+## Software Engineering Practices
+
+* Layered architecture
+* Domain-driven design concepts
+* Repository Pattern
+* Dependency Injection
+* Structured logging
+* Automated testing
+* Containerized database environment
+
+---
+
+# Technologies
+
+| Technology      | Purpose                   |
+| --------------- | ------------------------- |
+| Java 21         | Main programming language |
+| Spring Boot     | Backend framework         |
+| Spring AI       | AI integration layer      |
+| Spring Data JPA | Database persistence      |
+| Hibernate       | ORM                       |
+| MySQL           | Relational database       |
+| Docker          | Database containerization |
+| Gradle          | Build automation          |
+| Lombok          | Boilerplate reduction     |
+| JUnit 5         | Testing                   |
+
+---
+
+# Architecture
+
+The project follows a layered architecture inspired by **Domain-Driven Design (DDD)** and **Clean Architecture concepts**.
+
+```text
+src/main/java/dio/budgeting
+
+├── domain
+│   ├── Entities
+│   ├── Value Objects
+│   └── Repository Contracts
+│
+├── application
+│   ├── Use Cases
+│   ├── Input Models
+│   └── Output Models
+│
+└── infrastructure
+    ├── HTTP Controllers
+    ├── Persistence Layer
+    └── External Integrations
+```
+
+## Layer Responsibilities
+
+### Domain
+
+Contains the core business concepts:
+
+* Transaction entity
+* Categories
+* Domain identifiers
+* Repository interfaces
+
+The domain layer does not depend on frameworks or infrastructure details.
+
+---
+
+### Application
+
+Contains business workflows through use cases.
+
+Examples:
+
+* Persist transactions
+* Query transactions
+* Expose business capabilities for REST endpoints and AI Tool Calling
+
+---
+
+### Infrastructure
+
+Responsible for communication with external systems:
+
+* REST API
+* MySQL database
+* JPA repositories
+* AI integrations
+
+---
+
+# AI Integration
+
+Spring AI is used to connect business capabilities with AI models.
+
+The application exposes business operations through tools:
+
+```java
+@Tool(
+    name = "persist-transaction",
+    description = "Persiste uma nova transação financeira"
+)
+```
+
+The AI model can select the appropriate application capability while keeping business logic isolated inside use cases.
+
+This approach prevents AI logic from bypassing application boundaries.
+
+---
+
+# Running the Project
+
+## Requirements
+
+Before running the application, make sure you have:
+
+* Java 21+
+* Docker Desktop
+* Git
+* OpenAI API Key
+
+---
+
+## Clone Repository
 
 ```bash
-cd 01-spring-web
+git clone https://github.com/PinchiSZ/spring-ai-budgeting.git
+
+cd spring-ai-budgeting/05-spring-ai
+```
+
+---
+
+## Start Database
+
+The project uses Docker Compose to run MySQL.
+
+```bash
+docker compose up -d
+```
+
+Verify the container:
+
+```bash
+docker ps
+```
+
+---
+
+## Configure OpenAI API Key
+
+### Windows PowerShell
+
+```powershell
+$env:OPENAI_API_KEY="your_api_key_here"
+```
+
+### Linux/macOS
+
+```bash
+export OPENAI_API_KEY="your_api_key_here"
+```
+
+---
+
+## Run Application
+
+```bash
+./gradlew bootRun
+```
+
+---
+
+## Run Tests
+
+```bash
 ./gradlew test
 ```
 
-For module-specific details, always check each module README from the links above.
+---
+
+# Development Roadmap
+
+## Completed
+
+* [x] Spring Boot project setup
+* [x] Spring AI integration
+* [x] Speech-to-text implementation
+* [x] AI Tool Calling
+* [x] Text-to-speech integration
+* [x] MySQL container with Docker Compose
+* [x] Initial structured logging implementation
+
+---
+
+## In Progress
+
+* [ ] Global exception handling
+* [ ] Bean Validation
+* [ ] OpenAPI / Swagger documentation
+* [ ] Additional unit tests
+* [ ] Integration tests
+* [ ] Observability improvements
+
+---
+
+## Future Improvements
+
+* Authentication and authorization
+* CI/CD pipeline
+* Application monitoring
+* Cloud deployment
+* Performance optimization
+
+---
+
+# Learning Goals
+
+This repository represents my continuous development journey in backend engineering with Java and Spring Boot.
+
+The focus is not only implementing features, but also applying professional development practices:
+
+* Clean Architecture concepts
+* Domain-Driven Design
+* SOLID principles
+* Logging and observability
+* Testing strategies
+* API documentation
+* Containerization
+* Version control workflows
+
+---
+
+# References
+
+* Spring Boot Documentation
+  https://spring.io/projects/spring-boot
+
+* Spring AI Documentation
+  https://docs.spring.io/spring-ai/reference/
+
+* Docker Documentation
+  https://docs.docker.com/
+
+---
+
+# Credits
+
+The initial project structure was developed as part of the **DIO Spring Boot Learning Track - Spring AI Final Project**.
+
+This repository has been extended and improved as part of my backend development studies, focusing on architecture, maintainability, and production-oriented practices.
+
+---
+
+# License
+
+This project is licensed under the MIT License.
