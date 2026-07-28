@@ -22,25 +22,45 @@ public class PersistTransactionUseCase {
         this.transactionRepository = transactionRepository;
     }
 
-    @Tool(name = "persist-transaction", description = "Persiste uma nova transação financeira")
+    @Tool(
+            name = "persist-transaction",
+            description = "Persiste uma nova transação financeira"
+    )
     public TransactionOutput execute(PersistTransactionInput input) {
-        logger.info("Iniciando persistência de nova transação.");
+
+        logger.info("Starting transaction persistence.");
 
         var transaction = new Transaction(
-                (input.description()), input.amount(), input.category());
-
-        logger.info(
-                "Nova transação criada. Descrição={}, Categoria={}, Valor={}",
                 input.description(),
-                input.category(),
-                input.amount()
+                input.amount(),
+                input.category()
         );
 
-        logger.info("Persistindo transação no banco de dados.");
+        logger.info(
+                "Transaction created. category={}",
+                input.category()
+        );
 
-        transaction = transactionRepository.save(transaction);
+        try {
 
-        logger.info("Transação persistida com sucesso.");
+            logger.info("Saving transaction to database.");
+
+            transaction = transactionRepository.save(transaction);
+
+            logger.info(
+                    "Transaction persisted successfully. id={}",
+                    transaction.getId()
+            );
+
+        } catch (Exception exception) {
+
+            logger.error(
+                    "Error while persisting transaction.",
+                    exception
+            );
+
+            throw exception;
+        }
 
         return TransactionOutput.from(transaction);
     }
