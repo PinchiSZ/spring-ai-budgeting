@@ -1,5 +1,6 @@
 package dio.budgeting.infrastructure.http;
 
+
 import dio.budgeting.application.ListTransactionsByCategoryUseCase;
 import dio.budgeting.application.PersistTransactionUseCase;
 import dio.budgeting.domain.Category;
@@ -15,7 +16,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
-
+import io.swagger.v3.oas.annotations.Operation;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.List;
@@ -46,7 +47,7 @@ public class TransactionController {
                 .build();
         this.textToSpeechModel = textToSpeechModel;
     }
-
+    @Operation(summary = "Cria uma nova transação financeira")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TransactionResponse createTransaction(@Valid @RequestBody TransactionRequest request) {
@@ -54,11 +55,13 @@ public class TransactionController {
         return TransactionResponse.from(transaction);
     }
 
+    @Operation(summary = "Lista transações por categoria")
     @GetMapping("/{category}")
     public List<TransactionResponse> readTransactions(@PathVariable Category category) {
         return listTransactionsByCategoryUseCase.execute(category).stream().map(TransactionResponse::from).toList();
     }
 
+    @Operation(summary = "Processa um áudio usando Spring AI")
     @PostMapping(value = "/ai", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "audio/mp3")
     ResponseEntity<Resource> transcribe(@RequestParam("file") MultipartFile file) {
         var userMessage = transcriptionModel.transcribe(file.getResource());
