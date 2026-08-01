@@ -20,11 +20,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 @RestController
 @RequestMapping("/transactions")
 public class TransactionController {
+    private static final Logger logger =
+            LoggerFactory.getLogger(TransactionController.class);
     private final PersistTransactionUseCase persistTransactionUseCase;
     private final ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase;
 
@@ -51,31 +55,65 @@ public class TransactionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TransactionResponse createTransaction(@Valid @RequestBody TransactionRequest request) {
+
+        logger.info("Recebida requisição para criar nova transação.");
+
         var transaction = persistTransactionUseCase.execute(request.toInput());
+
+        logger.info("Requisição processada com sucesso.");
+
         return TransactionResponse.from(transaction);
     }
 
     @Operation(summary = "Lista transações por categoria")
     @GetMapping("/{category}")
     public List<TransactionResponse> readTransactions(@PathVariable Category category) {
-        return listTransactionsByCategoryUseCase.execute(category).stream().map(TransactionResponse::from).toList();
+
+        logger.info("Consultando transações da categoria {}", category);
+
+        return listTransactionsByCategoryUseCase.execute(category)
+                .stream()
+                .map(TransactionResponse::from)
+                .toList();
     }
 
     @Operation(summary = "Processa um áudio usando Spring AI")
-    @PostMapping(value = "/ai", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "audio/mp3")
+    @PostMapping(
+            value = "/ai",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = "audio/mp3"
+    )
     ResponseEntity<Resource> transcribe(@RequestParam("file") MultipartFile file) {
+
+        logger.info("Recebendo áudio para processamento com IA.");
+
         var userMessage = transcriptionModel.transcribe(file.getResource());
-        var result = chatClient.prompt().user(userMessage).call().content();
+
+        logger.info("Áudio transcrito com sucesso.");
+
+        var result = chatClient.prompt()
+                .user(userMessage)
+                .call()
+                .content();
+
+        logger.info("Resposta gerada pelo modelo.");
 
         byte[] audio = textToSpeechModel.call(result);
+
+        logger.info("Áudio sintetizado com sucesso.");
+
         var resource = new ByteArrayResource(audio);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION,
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment()
                                 .filename("audio.mp3")
                                 .build()
-                                .toString())
+                                .toString()
+                )
                 .body(resource);
+
+
     }
 }
